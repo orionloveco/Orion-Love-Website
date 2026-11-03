@@ -283,6 +283,7 @@
 
 .post-table thead td{ border-bottom-color:rgba(12,26,61,.22); }
 .post-table tbody th{ width:46%; color:rgba(26,26,46,.8); font-weight:400; }
+.post-table--stack tbody th{ width:28%; }
 .post-table tbody td{ color:var(--blog-navy); font-variant-numeric:tabular-nums; }
 
 .post-related__note{ margin:0 0 .8rem; color:var(--blog-ink); font-size:1rem; line-height:1.6; }
@@ -361,6 +362,19 @@
   .blog-index__row{ grid-template-columns:1fr; gap:.5rem; }
   .post-article__body{ font-size:1.02rem; }
   .post-table{ font-size:.88rem; }
+  /* Wide comparison tables stack: one block per row, each value labelled with its column. */
+  .post-table--stack thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .post-table--stack,
+  .post-table--stack tbody,
+  .post-table--stack tr,
+  .post-table--stack th,
+  .post-table--stack td{ display:block; width:auto; }
+  .post-table--stack tbody tr{ padding:1rem 0; border-bottom:1px solid rgba(12,26,61,.12); }
+  .post-table--stack tbody th,
+  .post-table--stack tbody td{ padding:0; border:0; }
+  .post-table--stack tbody th{ margin-bottom:.6rem; color:var(--blog-navy); font-weight:600; }
+  .post-table--stack tbody td{ margin-top:.5rem; }
+  .post-table--stack tbody td::before{ content:attr(data-label); display:block; margin-bottom:.1rem; color:var(--editorial-gold-ink, #7a5c1f); font-size:.6rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
   .post-table th,
   .post-table td{ padding-right:.6rem; }
 }
