@@ -1,228 +1,228 @@
 {
   "source": "GJARA Paragon MLS, Mesa County Weekly Market Pulse",
   "scope": "Mesa County residential: single-family, condo, townhome",
-  "generatedAt": "2026-10-13T16:24:19Z",
-  "periodText": "4-week period: September 14, 2026 through October 11, 2026. 13-week period: July 13, 2026 through October 11, 2026. Active listings counted on October 13, 2026.",
+  "generatedAt": "2026-11-03T15:57:57Z",
+  "periodText": "4-week period: October 5, 2026 through November 1, 2026. 13-week period: August 3, 2026 through November 1, 2026. Active listings counted on November 3, 2026.",
   "period": {
-    "fourWeekStart": "2026-09-14",
-    "fourWeekEnd": "2026-10-11",
-    "thirteenWeekStart": "2026-07-13",
-    "thirteenWeekEnd": "2026-10-11",
-    "activeCountedOn": "2026-10-13"
+    "fourWeekStart": "2026-10-05",
+    "fourWeekEnd": "2026-11-01",
+    "thirteenWeekStart": "2026-08-03",
+    "thirteenWeekEnd": "2026-11-01",
+    "activeCountedOn": "2026-11-03"
   },
   "county": [
     {
       "metric": "Closings (4 weeks)",
-      "value": "192",
-      "samePeriodLastYear": "221"
+      "value": "165",
+      "samePeriodLastYear": "216"
     },
     {
       "metric": "Median sold price (4 weeks)",
-      "value": "$418,500",
-      "samePeriodLastYear": "$400,000"
+      "value": "$435,000",
+      "samePeriodLastYear": "$407,500"
     },
     {
       "metric": "Median days on market (4 weeks)",
-      "value": "70",
-      "samePeriodLastYear": "67"
+      "value": "77",
+      "samePeriodLastYear": "75"
     },
     {
       "metric": "Sold-to-list ratio, median per sale (4 weeks)",
-      "value": "99.1%",
-      "samePeriodLastYear": "99.2%"
+      "value": "98.9%",
+      "samePeriodLastYear": "98.9%"
     },
     {
       "metric": "Median sold price per sq ft (4 weeks)",
-      "value": "$272",
-      "samePeriodLastYear": "$269"
+      "value": "$267",
+      "samePeriodLastYear": "$274"
     },
     {
       "metric": "Sales with a seller concession (4 weeks)",
-      "value": "87",
-      "samePeriodLastYear": "96"
+      "value": "85",
+      "samePeriodLastYear": "93"
     },
     {
       "metric": "Share of sales with a seller concession (4 weeks)",
-      "value": "45.3%",
-      "samePeriodLastYear": "43.4%"
+      "value": "51.5%",
+      "samePeriodLastYear": "43.1%"
     },
     {
       "metric": "Median seller concession (4 weeks)",
-      "value": "$7,000",
-      "samePeriodLastYear": "$6,974"
+      "value": "$8,000",
+      "samePeriodLastYear": "$6,610"
     },
     {
       "metric": "Active listings",
-      "value": "1,107",
+      "value": "1,069",
       "samePeriodLastYear": "n/a"
     },
     {
       "metric": "Months of supply",
-      "value": "5.0",
+      "value": "5.2",
       "samePeriodLastYear": "n/a"
     },
     {
       "metric": "Share of active listings on market more than 90 days",
-      "value": "35.9%",
+      "value": "39.5%",
       "samePeriodLastYear": "n/a"
     },
     {
       "metric": "Price reductions (past 7 days)",
-      "value": "98",
+      "value": "83",
       "samePeriodLastYear": "n/a"
     },
     {
       "metric": "Median price cut from original list (past 7 days)",
-      "value": "3.7%",
+      "value": "3.9%",
       "samePeriodLastYear": "n/a"
     }
   ],
   "priceBands": [
     {
       "priceBand": "Under $300k",
-      "activeListings": "152",
-      "monthsOfSupply": "4.4"
+      "activeListings": "160",
+      "monthsOfSupply": "4.8"
     },
     {
       "priceBand": "$300–400k",
-      "activeListings": "249",
+      "activeListings": "241",
       "monthsOfSupply": "4.3"
     },
     {
       "priceBand": "$400–500k",
-      "activeListings": "206",
-      "monthsOfSupply": "3.8"
+      "activeListings": "210",
+      "monthsOfSupply": "4.6"
     },
     {
       "priceBand": "$500–750k",
-      "activeListings": "274",
-      "monthsOfSupply": "5.6"
+      "activeListings": "237",
+      "monthsOfSupply": "5.7"
     },
     {
       "priceBand": "$750k+",
-      "activeListings": "226",
-      "monthsOfSupply": "7.8"
+      "activeListings": "221",
+      "monthsOfSupply": "7.6"
     }
   ],
   "areas": [
     {
       "area": "Redlands",
-      "activeListings": "139",
-      "closings4wk": "27",
-      "medianSold4wk": "$660,000",
-      "medianDays4wk": "64",
-      "closings13wk": "85",
-      "medianSold13wk": "$630,000",
-      "medianDays13wk": "73"
+      "activeListings": "142",
+      "closings4wk": "25",
+      "medianSold4wk": "$698,500",
+      "medianDays4wk": "63",
+      "closings13wk": "78",
+      "medianSold13wk": "$635,500",
+      "medianDays13wk": "66"
     },
     {
       "area": "Orchard Mesa",
-      "activeListings": "100",
+      "activeListings": "106",
       "closings4wk": "17",
-      "medianSold4wk": "$448,200",
-      "medianDays4wk": "65",
-      "closings13wk": "64",
-      "medianSold13wk": "$412,000",
-      "medianDays13wk": "77"
+      "medianSold4wk": "$399,900",
+      "medianDays4wk": "87",
+      "closings13wk": "59",
+      "medianSold13wk": "$429,900",
+      "medianDays13wk": "76"
     },
     {
       "area": "Grand Junction City",
-      "activeListings": "119",
-      "closings4wk": "21",
-      "medianSold4wk": "$369,900",
-      "medianDays4wk": "51",
-      "closings13wk": "73",
-      "medianSold13wk": "$340,000",
-      "medianDays13wk": "51"
+      "activeListings": "108",
+      "closings4wk": "17",
+      "medianSold4wk": "$329,000",
+      "medianDays4wk": "70",
+      "closings13wk": "70",
+      "medianSold13wk": "$334,250",
+      "medianDays13wk": "57"
     },
     {
       "area": "North Grand Junction",
-      "activeListings": "176",
-      "closings4wk": "32",
-      "medianSold4wk": "$457,500",
-      "medianDays4wk": "92",
-      "closings13wk": "97",
-      "medianSold13wk": "$480,000",
-      "medianDays13wk": "74"
+      "activeListings": "163",
+      "closings4wk": "27",
+      "medianSold4wk": "$495,000",
+      "medianDays4wk": "81",
+      "closings13wk": "92",
+      "medianSold13wk": "$471,000",
+      "medianDays13wk": "84"
     },
     {
       "area": "NE Grand Junction",
-      "activeListings": "106",
-      "closings4wk": "23",
-      "medianSold4wk": "$379,800",
-      "medianDays4wk": "61",
-      "closings13wk": "80",
-      "medianSold13wk": "$396,250",
+      "activeListings": "100",
+      "closings4wk": "16",
+      "medianSold4wk": "$410,000",
+      "medianDays4wk": "60",
+      "closings13wk": "74",
+      "medianSold13wk": "$392,000",
       "medianDays13wk": "61"
     },
     {
       "area": "SE Grand Junction",
-      "activeListings": "85",
-      "closings4wk": "18",
-      "medianSold4wk": "$339,000",
-      "medianDays4wk": "66",
-      "closings13wk": "59",
-      "medianSold13wk": "$350,000",
-      "medianDays13wk": "59"
+      "activeListings": "89",
+      "closings4wk": "17",
+      "medianSold4wk": "$350,000",
+      "medianDays4wk": "78",
+      "closings13wk": "58",
+      "medianSold13wk": "$342,750",
+      "medianDays13wk": "64"
     },
     {
       "area": "NW Grand Junction",
       "activeListings": "44",
-      "closings4wk": "6",
-      "medianSold4wk": "$409,900",
-      "medianDays4wk": "85",
-      "closings13wk": "26",
-      "medianSold13wk": "$494,950",
-      "medianDays13wk": "84"
+      "closings4wk": "3",
+      "medianSold4wk": "$980,000",
+      "medianDays4wk": "64",
+      "closings13wk": "19",
+      "medianSold13wk": "$615,000",
+      "medianDays13wk": "88"
     },
     {
       "area": "Fruita",
-      "activeListings": "138",
-      "closings4wk": "24",
-      "medianSold4wk": "$439,564",
-      "medianDays4wk": "87",
-      "closings13wk": "89",
+      "activeListings": "132",
+      "closings4wk": "15",
+      "medianSold4wk": "$569,000",
+      "medianDays4wk": "97",
+      "closings13wk": "75",
       "medianSold13wk": "$460,000",
-      "medianDays13wk": "74"
+      "medianDays13wk": "76"
     },
     {
       "area": "Loma / Mack",
-      "activeListings": "23",
+      "activeListings": "22",
+      "closings4wk": "2",
+      "medianSold4wk": "n/a",
+      "medianDays4wk": "n/a",
+      "closings13wk": "14",
+      "medianSold13wk": "$740,000",
+      "medianDays13wk": "89"
+    },
+    {
+      "area": "Palisade",
+      "activeListings": "25",
       "closings4wk": "1",
       "medianSold4wk": "n/a",
       "medianDays4wk": "n/a",
       "closings13wk": "15",
-      "medianSold13wk": "$730,000",
-      "medianDays13wk": "87"
-    },
-    {
-      "area": "Palisade",
-      "activeListings": "32",
-      "closings4wk": "7",
-      "medianSold4wk": "$430,000",
-      "medianDays4wk": "69",
-      "closings13wk": "20",
-      "medianSold13wk": "$407,500",
-      "medianDays13wk": "63"
+      "medianSold13wk": "$430,000",
+      "medianDays13wk": "69"
     },
     {
       "area": "Clifton",
-      "activeListings": "65",
-      "closings4wk": "10",
-      "medianSold4wk": "$357,000",
-      "medianDays4wk": "98",
-      "closings13wk": "42",
-      "medianSold13wk": "$325,250",
-      "medianDays13wk": "61"
+      "activeListings": "62",
+      "closings4wk": "17",
+      "medianSold4wk": "$262,000",
+      "medianDays4wk": "77",
+      "closings13wk": "43",
+      "medianSold13wk": "$329,900",
+      "medianDays13wk": "76"
     },
     {
       "area": "Other Mesa County",
-      "activeListings": "80",
-      "closings4wk": "6",
-      "medianSold4wk": "$340,250",
-      "medianDays4wk": "100",
-      "closings13wk": "20",
-      "medianSold13wk": "$438,150",
+      "activeListings": "76",
+      "closings4wk": "8",
+      "medianSold4wk": "$492,750",
+      "medianDays4wk": "127",
+      "closings13wk": "22",
+      "medianSold13wk": "$425,650",
       "medianDays13wk": "71"
     }
   ]

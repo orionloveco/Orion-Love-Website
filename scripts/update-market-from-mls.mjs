@@ -92,19 +92,22 @@ const shortDate = (iso) => longDate(iso).replace(/, \d{4}$/, '');
 const numberWord = (n) => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] || String(n);
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-// "45.3" -> "nearly half". Used for headlines so they stay true as the numbers move.
-function shareWords(pct) {
-  if (pct >= 90) return 'nearly all';
-  if (pct >= 70) return 'most';
-  if (pct >= 55) return 'more than half';
-  if (pct >= 50) return 'about half';
-  if (pct >= 44) return 'nearly half';
-  if (pct >= 38) return 'about four in ten';
-  if (pct >= 30) return 'about a third';
-  if (pct >= 22) return 'about a quarter';
-  if (pct >= 15) return 'about one in five';
-  if (pct >= 8) return 'about one in ten';
-  return 'very few';
+// (45.3, 'sales') -> "Nearly half of sales". Used for headlines so they stay true as the numbers move.
+// "Most" and "four in ten" take the noun directly; the rest take "of".
+function shareOf(pct, noun) {
+  const [words, joiner] =
+    pct >= 90 ? ['nearly all', ' of '] :
+    pct >= 70 ? ['most', ' '] :
+    pct >= 55 ? ['more than half', ' of '] :
+    pct >= 50 ? ['about half', ' of '] :
+    pct >= 44 ? ['nearly half', ' of '] :
+    pct >= 38 ? ['about four in ten', ' '] :
+    pct >= 30 ? ['about a third', ' of '] :
+    pct >= 22 ? ['about a quarter', ' of '] :
+    pct >= 15 ? ['about one in five', ' '] :
+    pct >= 8 ? ['about one in ten', ' '] :
+    ['very few', ' '];
+  return capitalize(`${words}${joiner}${noun}`);
 }
 
 function loadData() {
@@ -290,7 +293,7 @@ ${surroundingRows}
     <div class="editorial-shell">
       <div class="market-sellers__list">
         <div class="market-seller-note">
-          <h3>${capitalize(shareWords(concessionPct))} of sales include a seller concession.</h3>
+          <h3>${shareOf(concessionPct, 'sales')} include a seller concession.</h3>
           <p>In the past month, ${count(county.concessionCount.value)} of ${count(county.closings.value)} sales (${Math.round(concessionPct)}%) included money from the seller toward the buyer&rsquo;s costs. The median concession was ${money(county.concessionMedian.value)}. <a href="/blog-best-offer-not-highest">How to weigh a concession against the price</a>.</p>
         </div>
         <div class="market-seller-note">
@@ -298,7 +301,7 @@ ${surroundingRows}
           <p>That was the week ending ${shortDate(period.fourWeekEnd)}. The median cut was ${county.medianCut.value}% off the original list price.</p>
         </div>
         <div class="market-seller-note">
-          <h3>${capitalize(shareWords(over90Pct))} of listings have been for sale more than 90 days.</h3>
+          <h3>${shareOf(over90Pct, 'listings')} have been for sale more than 90 days.</h3>
           <p>On ${activeDay}, ${over90Pct}% of the homes for sale in Mesa County had been listed for more than 90 days. Most price cuts trace back to the first price, which is why a <a href="/grand-junction-home-value">local home value review</a> comes before the listing.</p>
         </div>
       </div>

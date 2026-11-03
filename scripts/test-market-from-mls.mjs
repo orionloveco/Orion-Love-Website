@@ -91,6 +91,16 @@ assert.ok(text(read('sell-downtown-grand-junction.html')).includes('70 homes sol
 const loma = text(read('sell-loma-mack.html'));
 assert.ok(loma.includes('n/a Median sold price') && loma.includes('Too few homes sold in Loma and Mack'), 'thin area shows n/a and says why');
 
+// Share headlines read correctly at every level.
+const shareCheck = fixture();
+shareCheck.county[6].value = '41.0%';
+shareCheck.county[10].value = '72.0%';
+assert.equal(run(shareCheck).status, 0);
+const shareText = text(read('grand-junction-housing-market.html'));
+assert.ok(shareText.includes('About four in ten sales include a seller concession.'), 'four in ten takes no "of"');
+assert.ok(shareText.includes('Most listings have been for sale more than 90 days.'), 'most takes no "of"');
+assert.equal(run(fixture()).status, 0);
+
 // 2. --check passes when pages match the data, fails when the data moves on.
 assert.equal(run(fixture(), '--check').status, 0, 'check passes after an update');
 const newer = fixture();
