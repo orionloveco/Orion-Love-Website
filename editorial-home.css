@@ -67,10 +67,16 @@
 
 /* Homepage-only editorial chrome refinements */
 
+/* At least one screen tall, and free to grow. The cover used to inherit 80px of
+   section padding on top of a full-height layout, so with a fixed height the
+   bottom line ("Born in Delta...") was cut off on desktop. */
 .page-index .editorial-homepage .eh-cover,
 .page-index .editorial-homepage .eh-cover-layout{
   min-height:100svh;
-  height:100svh;
+  height:auto;
+}
+@media (min-width:1021px){
+  .page-index .editorial-homepage .eh-cover{padding:0}
 }
 
 .page-index .editorial-homepage .eh-cover-layout{
@@ -149,7 +155,7 @@
 .page-index .editorial-homepage .eh-latest-briefing span{display:block;margin-bottom:.35rem;color:var(--eh-gold-light,#d4aa5a);font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .page-index .editorial-homepage .eh-latest-briefing a{color:#f7f4ed;text-decoration:underline;text-decoration-color:rgba(212,170,90,.6);text-underline-offset:.2em}
 .page-index .editorial-homepage .eh-latest-briefing a:hover{color:#d4aa5a}
-.page-index .editorial-homepage .eh-cover-portrait{display:flex;align-items:center;gap:.9rem;margin:1.6rem 0 0}
-.page-index .editorial-homepage .eh-cover-portrait img{flex:none;width:64px;height:80px;object-fit:cover;border:1px solid rgba(212,170,90,.55);box-shadow:4px 4px 0 rgba(184,146,58,.35)}
-.page-index .editorial-homepage .eh-cover-portrait figcaption{font-family:'Cormorant Garamond',serif;font-size:1.2rem;line-height:1.15;color:#f7f4ed}
+.page-index .editorial-homepage .eh-cover-portrait{margin:1.8rem 0 0}
+.page-index .editorial-homepage .eh-cover-portrait img{flex:none;display:block;width:120px;height:150px;object-fit:cover;border:1px solid rgba(212,170,90,.55);box-shadow:6px 6px 0 rgba(184,146,58,.35)}
+.page-index .editorial-homepage .eh-cover-portrait figcaption{margin-top:1rem;font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.15;color:#f7f4ed}
 .page-index .editorial-homepage .eh-cover-portrait figcaption span{display:block;margin-top:.3rem;font-family:'Raleway',sans-serif;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(247,244,237,.66)}
