@@ -69,7 +69,7 @@ assert.ok(market.includes('Month ending February 28, 2027'), 'hero shows the per
 assert.ok(market.includes('the median sold price in Mesa County was $380,000, down about 5% from $400,000 in the same period last year'), 'year-over-year direction follows the numbers');
 assert.ok(market.includes('for 98.4% of their final list price, at a median of $251 per square foot'), 'sold-to-list and price per square foot');
 assert.ok(market.includes('Homes priced under $300,000 are moving fastest, with 2.9 months of supply. Homes priced at $750,000 and up are the slowest, at 5.5 months.'), 'price-range read picks fastest and slowest, without claiming room to negotiate under six months');
-assert.ok(market.includes('the Redlands had the highest median sold price of the twelve areas ($611,000) and Clifton the lowest ($299,000)'), 'ranking skips areas with too few sales (Palisade has 9)');
+assert.ok(market.includes('Among areas with at least ten sales over the past three months, the Redlands had the highest median sold price ($611,000) and Clifton the lowest ($299,000)'), 'ranking skips areas with too few sales (Palisade has 9 at $905,000) and says so');
 assert.ok(market.includes('Central Grand Junction had the most sales in the past month (30), and Fruita had the most homes for sale (200).'), 'busiest and most-listed areas named separately');
 assert.ok(market.includes('More than half of sales include a seller concession.'), 'concession headline follows the share');
 assert.ok(market.includes('93 of 150 sales (62%)'), 'concession counts');
@@ -127,6 +127,16 @@ for (const [label, mutate] of Object.entries(badCases)) {
   assert.equal(result.status, 1, `${label} should stop the update`);
   assert.ok(result.stderr.includes('nothing was written'), `${label} explains itself`);
   assert.equal(snapshot(), before, `${label} leaves every page untouched`);
+}
+
+// A thin area priced inside the ranked range keeps the plain "of the twelve areas" wording.
+{
+  const data = fixture();
+  data.areas.find((a) => a.area === 'Palisade').medianSold13wk = '$450,000';
+  data.county[0].value = '151';
+  result = run(data);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(text(read('grand-junction-housing-market.html')).includes('Over the past three months, the Redlands had the highest median sold price of the twelve areas ($611,000) and Clifton the lowest ($299,000)'), 'plain ranking wording when no skipped area is outside the range');
 }
 
 fs.rmSync(temp, { recursive: true, force: true });

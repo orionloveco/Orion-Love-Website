@@ -202,9 +202,16 @@ function buildMarketBody({ period, county, bands, areas }) {
   const lowest = ranked.reduce((a, b) => (b.median13 < a.median13 ? b : a), ranked[0]);
   const busiest = areas.reduce((a, b) => (b.closings4 > a.closings4 ? b : a));
   const mostListed = areas.reduce((a, b) => (b.active > a.active ? b : a));
-  const priceRead = ranked.length >= 2
-    ? `Over the past three months, ${highest.name} had the highest median sold price of the ${numberWord(areas.length)} areas (${money(highest.median13)}) and ${lowest.name} the lowest (${money(lowest.median13)}). `
-    : '';
+  // If an area left out for too few sales is priced above the highest or below
+  // the lowest, say the ranking only covers busier areas, so the sentence never
+  // contradicts the table.
+  const leftOutBeyond = areas.some((a) => a.median13 !== null && !ranked.includes(a)
+    && (a.median13 > highest?.median13 || a.median13 < lowest?.median13));
+  const priceRead = ranked.length < 2
+    ? ''
+    : leftOutBeyond
+      ? `Among areas with at least ${numberWord(MIN_SALES_FOR_RANKING)} sales over the past three months, ${highest.name} had the highest median sold price (${money(highest.median13)}) and ${lowest.name} the lowest (${money(lowest.median13)}). `
+      : `Over the past three months, ${highest.name} had the highest median sold price of the ${numberWord(areas.length)} areas (${money(highest.median13)}) and ${lowest.name} the lowest (${money(lowest.median13)}). `;
   const activityRead = busiest === mostListed
     ? `${capitalize(busiest.name)} had the most sales in the past month (${count(busiest.closings4)}) and the most homes for sale (${count(busiest.active)}).`
     : `${capitalize(busiest.name)} had the most sales in the past month (${count(busiest.closings4)}), and ${mostListed.name} had the most homes for sale (${count(mostListed.active)}).`;
