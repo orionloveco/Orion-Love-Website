@@ -139,5 +139,15 @@ for (const [label, mutate] of Object.entries(badCases)) {
   assert.ok(text(read('grand-junction-housing-market.html')).includes('Over the past three months, the Redlands had the highest median sold price of the twelve areas ($611,000) and Clifton the lowest ($299,000)'), 'plain ranking wording when no skipped area is outside the range');
 }
 
+// Two price ranges tied for fastest (at the one decimal shown) are both named.
+{
+  const data = fixture();
+  data.priceBands[1].monthsOfSupply = '2.9';
+  data.county[0].value = '152';
+  result = run(data);
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(text(read('grand-junction-housing-market.html')).includes('Homes priced under $300,000 and from $300,000 to $400,000 are moving fastest, each with 2.9 months of supply.'), 'tied fastest ranges are named together');
+}
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log('MLS market update tests passed');

@@ -190,12 +190,19 @@ function buildMarketBody({ period, county, bands, areas }) {
   const yoy = yearOverYear(county.medianSold.value, county.medianSold.lastYear);
   const pulse = `In the past month, the median sold price in Mesa County was ${money(county.medianSold.value)}${yoy ? `, ${yoy.sentence}` : ''}. Homes sold after a median of ${count(county.medianDays.value)} days, for ${county.soldToList.value}% of their final list price, at a median of ${money(county.pricePerSqFt.value)} per square foot.`;
 
-  const fastest = bands.reduce((a, b) => (b.months < a.months ? b : a));
-  const slowest = bands.reduce((a, b) => (b.months > a.months ? b : a));
-  const slowestRead = slowest.months >= 6
-    ? `Homes priced ${slowest.phrase} have ${slowest.months.toFixed(1)} months, so buyers there have more room to negotiate.`
-    : `Homes priced ${slowest.phrase} are the slowest, at ${slowest.months.toFixed(1)} months.`;
-  const bandRead = `Homes priced ${fastest.phrase} are moving fastest, with ${fastest.months.toFixed(1)} months of supply. ${slowestRead}`;
+  // Compare at the one decimal the page shows, so two ranges that read the same are named together.
+  const shown = (b) => b.months.toFixed(1);
+  const fastestShown = shown(bands.reduce((a, b) => (b.months < a.months ? b : a)));
+  const slowestShown = shown(bands.reduce((a, b) => (b.months > a.months ? b : a)));
+  const fastest = bands.filter((b) => shown(b) === fastestShown);
+  const slowest = bands.filter((b) => shown(b) === slowestShown);
+  const phrases = (group) => group.map((b) => b.phrase).join(' and ');
+  const slowestRead = Number(slowestShown) >= 6
+    ? `Homes priced ${phrases(slowest)} have ${slowestShown} months, so buyers there have more room to negotiate.`
+    : `Homes priced ${phrases(slowest)} are the slowest, at ${slowestShown} months.`;
+  const bandRead = fastest.length > 1
+    ? `Homes priced ${phrases(fastest)} are moving fastest, each with ${fastestShown} months of supply. ${slowestRead}`
+    : `Homes priced ${phrases(fastest)} are moving fastest, with ${fastestShown} months of supply. ${slowestRead}`;
 
   const ranked = areas.filter((a) => a.median13 !== null && a.closings13 >= MIN_SALES_FOR_RANKING);
   const highest = ranked.reduce((a, b) => (b.median13 > a.median13 ? b : a), ranked[0]);
