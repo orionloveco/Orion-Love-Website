@@ -46,7 +46,8 @@ The only source for identity details used in page copy, footers, schema, `llms.t
 - Nearly ten years building custom cabinetry before real estate: quality, eye for detail, pride in the work.
 - Has kids; working with sellers lets Orion build a schedule around time with them.
 - Wants to give every seller a clear path.
-- Newly licensed; **no closed sales yet**. No reviews, sales counts or experience claims until they exist.
+- Newly licensed. **Two closed sales, both representing the seller** (confirmed by Orion, December 2026): a home in Fruita and a condo in Grand Junction. No reviews yet, and no "years of experience" claims.
+- Addresses, sale prices and client details are **not** recorded in this repo, because the repo is public. Before a case study, address, price or client story appears on the site, Orion confirms the client's permission and the managing broker's OK, then adds the approved details here.
 - The moustache is real, and it's usually how people remember Orion.
 
 ## Schema rules
