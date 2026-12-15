@@ -20,6 +20,12 @@ for f in html_files:
  txt=f.read_text(encoding='utf-8')
  if 'renderSharedFooter' in txt:
   issues.append(f'{f} contains renderSharedFooter reference')
+ # The shared header's "Skip to main content" link needs exactly one <main id="main-content"> to land on.
+ mains=re.findall(r'<main\b[^>]*>',txt,re.I)
+ if len(mains)!=1 or 'id="main-content"' not in mains[0]:
+  issues.append(f'{f} needs exactly one <main id="main-content"> for the skip link')
+ if txt.count('id="main-content"')!=1:
+  issues.append(f'{f} id="main-content" must appear exactly once')
  ctags=re.findall(r'<link[^>]*rel="canonical"[^>]*>',txt,re.I)
  if f.name!='404.html' and len(ctags)!=1:
   issues.append(f'{f} canonical count {len(ctags)}')

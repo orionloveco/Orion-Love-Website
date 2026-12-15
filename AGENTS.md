@@ -45,6 +45,7 @@ Orion is not a developer: explain changes in plain language, preview before publ
 - **Header:** wordmark image + brokerage text (`.logo-wordmark`, `.logo-brokerage`); the brokerage stacks under the wordmark below 1200px. The top menu has six links (Sellers, Buyers, Home Value, Areas, About, Market Briefings) plus Contact; Home and FAQ live in the footer and phone menu. The full menu shows above **960px**, the ☰ menu and tap-to-call (`.mobile-call`) below. The breakpoint lives in `editorial-base.css` *and* `script.js`: change both. The header turns solid navy on scroll (`.solid`).
 - **Portraits:** `.advisor-portrait` (framed photo + name/brokerage caption). Variants: `--on-dark` (navy sections), `--end` (right-aligned), `--compact` (small photo beside caption, used on area pages). Don't reuse a photo already used elsewhere.
 - **Area guides:** fixed four-section structure (README §5). Never edit between the `<!-- mls:area-stats -->` markers: the market update owns that block.
+- **Skip link:** the header partial starts with a "Skip to main content" link (`.skip-link`) that appears only on keyboard focus. Every page needs exactly one `<main id="main-content" tabindex="-1">`; `validate_site.py` checks this.
 - **Forms fallback:** `.form-nojs-note` shows phone/email only when JavaScript fails (`html` lacks `.js`).
 
 ## Forms (leads)

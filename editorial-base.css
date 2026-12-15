@@ -15,6 +15,32 @@
      .main-footer or its footer layout; add shared variants here instead.
 */
 
+/* Skip link: first thing a keyboard user reaches. Hidden until focused, then shown
+   above the fixed header (below the open phone menu). */
+.skip-link{
+  position:fixed;
+  top:12px;
+  left:12px;
+  z-index:1300;
+  padding:12px 18px;
+  border-radius:999px;
+  background:#b8923a;
+  color:#0c1a3d;
+  font-family:'Raleway',sans-serif;
+  font-size:.85rem;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-decoration:none;
+  transform:translateY(-200%);
+}
+.skip-link:focus{
+  transform:none;
+  outline:none;
+  box-shadow:0 0 0 2px #f7f4ed,0 0 0 4px #0c1a3d;
+}
+/* The main area receives focus from the skip link; it needs no ring of its own. */
+#main-content:focus{outline:none}
+
 .main-header{
   position:fixed;
   top:0;
