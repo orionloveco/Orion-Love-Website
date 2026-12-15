@@ -151,11 +151,10 @@ document.addEventListener('DOMContentLoaded', function () {
      ============================================================ */
   const mobileToggle = document.querySelector('.mobile-toggle');
   const navMenu = document.querySelector('.nav-menu');
+  const overlay = document.getElementById('mobileNavOverlay');
 
-  if (mobileToggle && navMenu) {
-    const overlay = document.getElementById('mobileNavOverlay');
-    if (!overlay) return;
-
+  // If any piece of the menu is missing, skip the menu only; the forms below must still start.
+  if (mobileToggle && navMenu && overlay) {
     const openMenu = () => {
       overlay.classList.add('open');
       mobileToggle.classList.add('active');
@@ -251,12 +250,24 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Give up after 20 seconds so a stuck request shows the "please call" message instead of hanging.
+  const SUBMIT_TIMEOUT_MS = 20000;
+
   async function submitToProxy(formData) {
-    const res = await fetch(PROXY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData),
-    });
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS) : null;
+
+    let res;
+    try {
+      res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+        signal: controller ? controller.signal : undefined,
+      });
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
 
     const data = await res.json().catch(() => ({}));
 
@@ -265,6 +276,69 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     return data;
+  }
+
+  /* ------------------------------------------------------------
+     Lead source: remembers, for this browser tab, where the visitor came from
+     (the referring site, any campaign link) and the first page they saw, then
+     adds a short note to the end of the lead's message. Only site addresses and
+     campaign tags; nothing about the person.
+     ------------------------------------------------------------ */
+  const LEAD_SOURCE_KEY = 'olLeadSource';
+  const clip = (value) => String(value || '').slice(0, 100);
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const campaign = ['utm_source', 'utm_medium', 'utm_campaign']
+      .map((key) => clip(params.get(key)))
+      .filter(Boolean)
+      .join(' / ');
+    const stored = window.sessionStorage.getItem(LEAD_SOURCE_KEY);
+
+    // Keep the first page of the visit, unless a new campaign link brings them back.
+    if (!stored || campaign) {
+      let referrer = '';
+      if (document.referrer) {
+        try {
+          const ref = new URL(document.referrer);
+          if (ref.hostname !== window.location.hostname) referrer = clip(ref.hostname || document.referrer);
+        } catch (_err) {
+          referrer = clip(document.referrer);
+        }
+      }
+      window.sessionStorage.setItem(LEAD_SOURCE_KEY, JSON.stringify({
+        referrer,
+        campaign,
+        landing: clip(normalizePath(window.location.pathname)),
+      }));
+    }
+  } catch (_err) {
+    /* storage can be blocked; lead source is a nice-to-have */
+  }
+
+  function leadSourceNote() {
+    try {
+      const source = JSON.parse(window.sessionStorage.getItem(LEAD_SOURCE_KEY) || 'null');
+      if (!source) return '';
+      const lines = ['Website details:'];
+      if (source.referrer) lines.push(`Came from: ${source.referrer}`);
+      if (source.campaign) lines.push(`Campaign link: ${source.campaign}`);
+      if (!source.referrer && !source.campaign) lines.push('Came from: direct visit (typed, bookmarked or an app link)');
+      lines.push(`First page viewed: ${source.landing || '/'}`);
+      lines.push(`Form sent from: ${normalizePath(window.location.pathname)}`);
+      return lines.join('\n');
+    } catch (_err) {
+      return '';
+    }
+  }
+
+  const withLeadSource = (message) => [message, leadSourceNote()].filter(Boolean).join('\n\n');
+
+  // Spam trap: every lead form has a hidden field people never see. Bots that fill every
+  // field fill it too; those submissions get the normal thank-you but are never sent.
+  function isSpamTrapFilled(form) {
+    const trap = form.querySelector('[data-spam-trap]');
+    return !!(trap && trap.value.trim());
   }
 
   /* ============================================================
@@ -311,6 +385,12 @@ document.addEventListener('DOMContentLoaded', function () {
         const validationError = validate ? validate(form) : '';
         if (validationError) {
           showFormMsg(msg, validationError, 'error');
+          return;
+        }
+
+        if (isSpamTrapFilled(form)) {
+          showFormMsg(msg, successMessage, 'success');
+          form.reset();
           return;
         }
 
@@ -402,13 +482,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }
 
       try {
+        if (isSpamTrapFilled(form)) {
+          showFormMsg(msgEl, successMessage, 'success');
+          form.reset();
+          return;
+        }
+
         const payload = {
           firstName: getLeadFieldValue(form, 'firstName'),
           lastName: getLeadFieldValue(form, 'lastName'),
           email: getLeadFieldValue(form, 'email'),
           phone: getLeadFieldValue(form, 'phone'),
           inquiry,
-          message: buildSellerLeadMessage(form),
+          message: withLeadSource(buildSellerLeadMessage(form)),
         };
         const eventType = form.dataset.fubEventType;
         const property = getStructuredProperty(form);
@@ -458,7 +544,7 @@ document.addEventListener('DOMContentLoaded', function () {
         email: getTrimmedValue('contactEmail'),
         phone: getTrimmedValue('contactPhone'),
         inquiry: document.getElementById('contactInquiry')?.value || 'General Inquiry',
-        message: getTrimmedValue('contactMessage'),
+        message: withLeadSource(getTrimmedValue('contactMessage')),
       }),
       successMessage: "Thank you for reaching out. I'll be in touch within one business day.",
       submitButtonDefaultText: 'Send Message',
@@ -479,9 +565,14 @@ document.addEventListener('DOMContentLoaded', function () {
     },
   ];
 
+  // Each form starts on its own, so a problem with one can't stop another.
   runtimeFeatureInitializers.forEach((feature) => {
-    if (feature.when()) {
-      feature.init();
+    try {
+      if (feature.when()) {
+        feature.init();
+      }
+    } catch (err) {
+      console.error(`Could not start ${feature.key}`, err);
     }
   });
 
