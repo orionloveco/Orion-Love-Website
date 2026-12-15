@@ -155,19 +155,52 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // If any piece of the menu is missing, skip the menu only; the forms below must still start.
   if (mobileToggle && navMenu && overlay) {
+    // While the menu is open, everything else on the page is set aside (inert), so
+    // keyboard and screen reader users stay in the menu, the same as a sighted tap user.
+    const pageOutsideMenu = () =>
+      Array.from(document.body.children).filter((el) => el !== overlay && el.tagName !== 'SCRIPT');
+    const focusableInMenu = () =>
+      Array.from(overlay.querySelectorAll('a[href], button:not([disabled])'));
+
+    const isMenuOpen = () => overlay.classList.contains('open');
+
     const openMenu = () => {
       overlay.classList.add('open');
       mobileToggle.classList.add('active');
       mobileToggle.setAttribute('aria-expanded', 'true');
       document.body.classList.add('mobile-nav-open');
+      pageOutsideMenu().forEach((el) => el.setAttribute('inert', ''));
+      const closeBtn = overlay.querySelector('.mobile-nav-close');
+      if (closeBtn) closeBtn.focus();
     };
 
-    const closeMenu = () => {
+    // returnFocus: put the keyboard back on the menu button (not wanted when a link
+    // is followed, since the browser is leaving the page or jumping to a section).
+    const closeMenu = ({ returnFocus = true } = {}) => {
+      if (!isMenuOpen()) return;
       overlay.classList.remove('open');
       mobileToggle.classList.remove('active');
       mobileToggle.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('mobile-nav-open');
+      pageOutsideMenu().forEach((el) => el.removeAttribute('inert'));
+      if (returnFocus) mobileToggle.focus();
     };
+
+    // Tab and Shift+Tab loop inside the open menu instead of leaving it.
+    overlay.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const items = focusableInMenu();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     mobileToggle.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -176,12 +209,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     overlay.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', () => closeMenu({ returnFocus: false }));
     });
 
     const mobileClose = overlay.querySelector('.mobile-nav-close');
     if (mobileClose) {
-      mobileClose.addEventListener('click', closeMenu);
+      mobileClose.addEventListener('click', () => closeMenu());
     }
 
     overlay.addEventListener('click', (e) => {
@@ -220,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     window.addEventListener('resize', () => {
-      if (window.innerWidth > 960) closeMenu();
+      if (window.innerWidth > 960) closeMenu({ returnFocus: false });
     });
   }
 

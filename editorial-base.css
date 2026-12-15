@@ -189,6 +189,7 @@
 
 /* Shared mobile navigation trigger: hidden until the mobile chrome breakpoint. */
 .main-header .mobile-toggle{
+  position:relative;
   display:none;
   flex-direction:column;
   gap:5px;
@@ -377,6 +378,7 @@ body.mobile-nav-open{
 }
 
 #mobileNavOverlay .mobile-nav-close{
+  position:relative;
   border:0;
   background:transparent;
   color:rgba(255,255,255,.9);
@@ -385,6 +387,15 @@ body.mobile-nav-open{
   cursor:pointer;
   padding:0;
 }
+
+/* Invisible tap area around the small menu buttons (about 44px square) without moving or resizing them. */
+#mobileNavOverlay .mobile-nav-close::after,
+.main-header .mobile-toggle::after{
+  content:"";
+  position:absolute;
+}
+#mobileNavOverlay .mobile-nav-close::after{inset:-6px -12px}
+.main-header .mobile-toggle::after{inset:-9px -4px}
 
 #mobileNavOverlay .mobile-nav-list{
   list-style:none;
