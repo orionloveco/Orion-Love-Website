@@ -283,6 +283,27 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  // Counts taps on Orion's phone and email links (click_phone / click_email in Google Analytics).
+  // Sends only which part of the page the link was in and the page path; never anything about
+  // the visitor. One listener covers every page, including links added later.
+  document.addEventListener('click', (e) => {
+    try {
+      const link = e.target.closest && e.target.closest('a[href^="tel:"], a[href^="mailto:"], a[href^="sms:"]');
+      if (!link || typeof window.gtag !== 'function') return;
+      const href = link.getAttribute('href');
+      const eventName = href.startsWith('mailto:') ? 'click_email' : href.startsWith('sms:') ? 'click_text' : 'click_phone';
+      const linkLocation =
+        link.closest('#mobileNavOverlay') ? 'phone_menu'
+          : link.closest('.main-header') ? 'header'
+          : link.closest('.main-footer, footer') ? 'footer'
+          : link.closest('form') ? 'form'
+          : 'page';
+      window.gtag('event', eventName, { link_location: linkLocation, page_path: window.location.pathname });
+    } catch (_err) {
+      /* analytics must never stop the call or email from opening */
+    }
+  });
+
   // Give up after 20 seconds so a stuck request shows the "please call" message instead of hanging.
   const SUBMIT_TIMEOUT_MS = 20000;
 
