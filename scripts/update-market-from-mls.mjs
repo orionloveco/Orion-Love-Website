@@ -9,6 +9,13 @@
 // <!-- mls:NAME --> ... <!-- /mls:NAME --> markers, so nobody edits them by hand.
 // If the data file is missing something, the script stops before writing anything.
 //
+// The data file comes in two formats. Both are read; anything else stops the run.
+//   v1 (no schemaVersion, files up to 2026-12-13): 13-week area figures (closings13wk...),
+//       period.thirteenWeekStart/End, five price bands ending "$750k+".
+//   v2 ("schemaVersion": 2, from 2026-12-21): 3-month area figures (closings3mo...),
+//       period.threeMonthStart/End, six price bands ending "$750k–1M" and "$1M+".
+// Either way the pages say "three months", so the wording doesn't change between them.
+//
 // MLS rules (GJARA Section 13): aggregate statistics only, never individual properties, and every
 // page that shows them carries the "Based on information from..." notice with its period.
 
@@ -39,12 +46,29 @@ const AREAS = [
   { mls: 'Other Mesa County', label: 'Other Mesa County', name: 'the rest of Mesa County', group: 'surrounding', page: null },
 ];
 
-const BANDS = {
+// Price bands in display order. Band names in the data file use an en dash (–).
+const BAND_TEXT = {
   'Under $300k': { label: 'Under $300,000', phrase: 'under $300,000' },
   '$300–400k': { label: '$300,000 to $400,000', phrase: 'from $300,000 to $400,000' },
   '$400–500k': { label: '$400,000 to $500,000', phrase: 'from $400,000 to $500,000' },
   '$500–750k': { label: '$500,000 to $750,000', phrase: 'from $500,000 to $750,000' },
   '$750k+': { label: '$750,000 and up', phrase: 'at $750,000 and up' },
+  '$750k–1M': { label: '$750,000 to $1 million', phrase: 'from $750,000 to $1 million' },
+  '$1M+': { label: '$1 million and up', phrase: 'at $1 million and up' },
+};
+
+// What each schema version calls things.
+const SCHEMAS = {
+  1: {
+    periodStart: 'thirteenWeekStart', periodEnd: 'thirteenWeekEnd',
+    closings: 'closings13wk', median: 'medianSold13wk', days: 'medianDays13wk',
+    bands: ['Under $300k', '$300–400k', '$400–500k', '$500–750k', '$750k+'],
+  },
+  2: {
+    periodStart: 'threeMonthStart', periodEnd: 'threeMonthEnd',
+    closings: 'closings3mo', median: 'medianSold3mo', days: 'medianDays3mo',
+    bands: ['Under $300k', '$300–400k', '$400–500k', '$500–750k', '$750k–1M', '$1M+'],
+  },
 };
 
 const COUNTY_METRICS = {
@@ -115,10 +139,23 @@ function loadData() {
   let raw;
   try { raw = JSON.parse(fs.readFileSync(dataPath, 'utf8')); } catch (err) { fail(`Data file is not valid JSON: ${err.message}`); }
 
-  const period = raw.period || {};
-  for (const key of ['fourWeekStart', 'fourWeekEnd', 'thirteenWeekStart', 'thirteenWeekEnd', 'activeCountedOn']) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(period[key] || '')) fail(`Missing or bad period.${key}`);
+  // No schemaVersion means the original (v1) format.
+  const version = raw.schemaVersion === undefined ? 1 : raw.schemaVersion;
+  const schema = SCHEMAS[version];
+  if (!schema) fail(`Unknown schemaVersion: ${JSON.stringify(raw.schemaVersion)} (this script reads ${Object.keys(SCHEMAS).join(' and ')})`);
+
+  const rawPeriod = raw.period || {};
+  for (const key of ['fourWeekStart', 'fourWeekEnd', schema.periodStart, schema.periodEnd, 'activeCountedOn']) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(rawPeriod[key] || '')) fail(`Missing or bad period.${key} (schemaVersion ${version})`);
   }
+  // `areaStart`/`areaEnd`: the window the area medians cover (13 weeks in v1, 3 months in v2).
+  const period = {
+    fourWeekStart: rawPeriod.fourWeekStart,
+    fourWeekEnd: rawPeriod.fourWeekEnd,
+    areaStart: rawPeriod[schema.periodStart],
+    areaEnd: rawPeriod[schema.periodEnd],
+    activeCountedOn: rawPeriod.activeCountedOn,
+  };
 
   const countyRows = new Map((raw.county || []).map((row) => [row.metric, row]));
   const county = {};
@@ -131,14 +168,16 @@ function loadData() {
   }
 
   const bandRows = new Map((raw.priceBands || []).map((row) => [row.priceBand, row]));
-  const bands = Object.entries(BANDS).map(([key, info]) => {
+  const bands = schema.bands.map((key) => {
     const row = bandRows.get(key);
-    if (!row) fail(`Price band missing: ${key}`);
+    if (!row) fail(`Price band missing: ${key} (schemaVersion ${version})`);
     const active = toNumber(row.activeListings);
     const months = toNumber(row.monthsOfSupply);
     if (active === null || months === null) fail(`Price band has a bad number: ${key}`);
-    return { ...info, active, months };
+    return { ...BAND_TEXT[key], active, months };
   });
+  const unknownBands = [...bandRows.keys()].filter((name) => !schema.bands.includes(name));
+  if (unknownBands.length) fail(`Unrecognized price band(s) for schemaVersion ${version}: ${unknownBands.join(', ')}`);
 
   const areaRows = new Map((raw.areas || []).map((row) => [row.area, row]));
   const areas = AREAS.map((info) => {
@@ -146,16 +185,16 @@ function loadData() {
     if (!row) fail(`Area missing: ${info.mls}`);
     const active = toNumber(row.activeListings);
     const closings4 = toNumber(row.closings4wk);
-    const closings13 = toNumber(row.closings13wk);
-    if (active === null || closings4 === null || closings13 === null) fail(`Area has a bad count: ${info.mls}`);
-    const enough = closings13 >= MIN_SALES_FOR_MEDIAN;
+    const closings3m = toNumber(row[schema.closings]);
+    if (active === null || closings4 === null || closings3m === null) fail(`Area has a bad count: ${info.mls} (expects ${schema.closings}, schemaVersion ${version})`);
+    const enough = closings3m >= MIN_SALES_FOR_MEDIAN;
     return {
       ...info,
       active,
       closings4,
-      closings13,
-      median13: enough ? toNumber(row.medianSold13wk) : null,
-      days13: enough ? toNumber(row.medianDays13wk) : null,
+      closings3m,
+      median3m: enough ? toNumber(row[schema.median]) : null,
+      days3m: enough ? toNumber(row[schema.days]) : null,
     };
   });
   const unknown = [...areaRows.keys()].filter((name) => !AREAS.some((a) => a.mls === name));
@@ -165,7 +204,7 @@ function loadData() {
   if (Math.abs(areaActive - county.active.value) > county.active.value * 0.02) {
     console.warn(`Warning: area listings add up to ${areaActive}, county total is ${county.active.value}.`);
   }
-  return { period, county, bands, areas };
+  return { version, period, county, bands, areas };
 }
 
 /* ---------- Sentences ---------- */
@@ -204,28 +243,28 @@ function buildMarketBody({ period, county, bands, areas }) {
     ? `Homes priced ${phrases(fastest)} are moving fastest, each with ${fastestShown} months of supply. ${slowestRead}`
     : `Homes priced ${phrases(fastest)} are moving fastest, with ${fastestShown} months of supply. ${slowestRead}`;
 
-  const ranked = areas.filter((a) => a.median13 !== null && a.closings13 >= MIN_SALES_FOR_RANKING);
-  const highest = ranked.reduce((a, b) => (b.median13 > a.median13 ? b : a), ranked[0]);
-  const lowest = ranked.reduce((a, b) => (b.median13 < a.median13 ? b : a), ranked[0]);
+  const ranked = areas.filter((a) => a.median3m !== null && a.closings3m >= MIN_SALES_FOR_RANKING);
+  const highest = ranked.reduce((a, b) => (b.median3m > a.median3m ? b : a), ranked[0]);
+  const lowest = ranked.reduce((a, b) => (b.median3m < a.median3m ? b : a), ranked[0]);
   const busiest = areas.reduce((a, b) => (b.closings4 > a.closings4 ? b : a));
   const mostListed = areas.reduce((a, b) => (b.active > a.active ? b : a));
   // If an area left out for too few sales is priced above the highest or below
   // the lowest, say the ranking only covers busier areas, so the sentence never
   // contradicts the table.
-  const leftOutBeyond = areas.some((a) => a.median13 !== null && !ranked.includes(a)
-    && (a.median13 > highest?.median13 || a.median13 < lowest?.median13));
+  const leftOutBeyond = areas.some((a) => a.median3m !== null && !ranked.includes(a)
+    && (a.median3m > highest?.median3m || a.median3m < lowest?.median3m));
   const priceRead = ranked.length < 2
     ? ''
     : leftOutBeyond
-      ? `Among areas with at least ${numberWord(MIN_SALES_FOR_RANKING)} sales over the past three months, ${highest.name} had the highest median sold price (${money(highest.median13)}) and ${lowest.name} the lowest (${money(lowest.median13)}). `
-      : `Over the past three months, ${highest.name} had the highest median sold price of the ${numberWord(areas.length)} areas (${money(highest.median13)}) and ${lowest.name} the lowest (${money(lowest.median13)}). `;
+      ? `Among areas with at least ${numberWord(MIN_SALES_FOR_RANKING)} sales over the past three months, ${highest.name} had the highest median sold price (${money(highest.median3m)}) and ${lowest.name} the lowest (${money(lowest.median3m)}). `
+      : `Over the past three months, ${highest.name} had the highest median sold price of the ${numberWord(areas.length)} areas (${money(highest.median3m)}) and ${lowest.name} the lowest (${money(lowest.median3m)}). `;
   const activityRead = busiest === mostListed
     ? `${capitalize(busiest.name)} had the most sales in the past month (${count(busiest.closings4)}) and the most homes for sale (${count(busiest.active)}).`
     : `${capitalize(busiest.name)} had the most sales in the past month (${count(busiest.closings4)}), and ${mostListed.name} had the most homes for sale (${count(mostListed.active)}).`;
 
   const areaRow = (a) => `              <tr>
                 <th scope="row">${a.page ? `<a href="/${a.page}">${a.label}</a>` : `<span>${a.label}</span>`}</th>
-                <td data-label="Median sold price">${a.median13 !== null ? money(a.median13) : 'Too few sales'}</td>
+                <td data-label="Median sold price">${a.median3m !== null ? money(a.median3m) : 'Too few sales'}</td>
                 <td data-label="Monthly sales">${count(a.closings4)}</td>
                 <td data-label="Homes for sale">${count(a.active)}</td>
               </tr>`;
@@ -325,7 +364,7 @@ ${surroundingRows}
   <section class="market-footnote" aria-label="About these numbers">
     <div class="editorial-shell">
       <p>These are closed sales of single-family homes, condos and townhomes in Mesa County. Land is left out. County figures cover the past month, counted as four full weeks, because a single week has too few sales to trust. Homes for sale were counted on ${longDate(period.activeCountedOn)}.</p>
-      <p>${creditLine(period.thirteenWeekStart, period.thirteenWeekEnd)}</p>
+      <p>${creditLine(period.areaStart, period.areaEnd)}</p>
     </div>
   </section>`;
 }
@@ -336,17 +375,17 @@ function buildHeroMeta({ period }) {
 
 function buildAreaStats(area, { period }) {
   const activeDay = shortDate(period.activeCountedOn);
-  const hasMedian = area.median13 !== null && area.days13 !== null;
+  const hasMedian = area.median3m !== null && area.days3m !== null;
   const summary = hasMedian
-    ? `In the three months ending ${longDate(period.thirteenWeekEnd)}, ${count(area.closings13)} homes sold in ${area.name} at a median price of ${money(area.median13)}, after a median of ${count(area.days13)} days on the market. On ${activeDay}, ${count(area.active)} homes were for sale there.`
-    : `Too few homes sold in ${area.name} in the three months ending ${longDate(period.thirteenWeekEnd)} to give a reliable median price. On ${activeDay}, ${count(area.active)} homes were for sale there.`;
+    ? `In the three months ending ${longDate(period.areaEnd)}, ${count(area.closings3m)} homes sold in ${area.name} at a median price of ${money(area.median3m)}, after a median of ${count(area.days3m)} days on the market. On ${activeDay}, ${count(area.active)} homes were for sale there.`
+    : `Too few homes sold in ${area.name} in the three months ending ${longDate(period.areaEnd)} to give a reliable median price. On ${activeDay}, ${count(area.active)} homes were for sale there.`;
   return `          <div class="area-stat-grid" aria-label="${area.label.replace('&amp;', 'and')} market snapshot">
-            <div class="area-stat"><strong>${hasMedian ? cardMoney(area.median13) : 'n/a'}</strong><span>Median sold price</span></div>
-            <div class="area-stat"><strong>${hasMedian ? `${count(area.days13)} days` : 'n/a'}</strong><span>Median days on market</span></div>
+            <div class="area-stat"><strong>${hasMedian ? cardMoney(area.median3m) : 'n/a'}</strong><span>Median sold price</span></div>
+            <div class="area-stat"><strong>${hasMedian ? `${count(area.days3m)} days` : 'n/a'}</strong><span>Median days on market</span></div>
             <div class="area-stat"><strong>${count(area.active)}</strong><span>Homes for sale</span></div>
           </div>
           <p class="area-market-summary">${summary}</p>
-          <p class="area-market-credit">${creditLine(period.thirteenWeekStart, period.thirteenWeekEnd)}</p>`;
+          <p class="area-market-credit">${creditLine(period.areaStart, period.areaEnd)}</p>`;
 }
 
 /* ---------- Writing ---------- */
@@ -403,7 +442,7 @@ function run() {
   }
 
   console.log(changed.length
-    ? `Updated ${changed.length} page(s) for the month ending ${longDate(data.period.fourWeekEnd)}: ${changed.map(([file]) => file).join(', ')}`
+    ? `Updated ${changed.length} page(s) for the month ending ${longDate(data.period.fourWeekEnd)} (data format v${data.version}): ${changed.map(([file]) => file).join(', ')}`
     : 'Pages already match the data file. Nothing to write.');
 }
 

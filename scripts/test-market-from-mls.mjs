@@ -149,5 +149,64 @@ for (const [label, mutate] of Object.entries(badCases)) {
   assert.ok(text(read('grand-junction-housing-market.html')).includes('Homes priced under $300,000 and from $300,000 to $400,000 are moving fastest, each with 2.9 months of supply.'), 'tied fastest ranges are named together');
 }
 
+// 4. Schema version 2 (from December 21, 2026): 3-month area figures and six price bands.
+const toV2 = (d) => {
+  const { thirteenWeekStart, thirteenWeekEnd, ...rest } = d.period;
+  return {
+    schemaVersion: 2,
+    source: 'GJARA MLS via SourceRE, Mesa County Weekly Market Pulse',
+    ...d,
+    period: { ...rest, threeMonthStart: '2026-12-01', threeMonthEnd: thirteenWeekEnd },
+    priceBands: [
+      ['Under $300k', '100', '2.9'], ['$300–400k', '300', '4.0'], ['$400–500k', '250', '4.6'], ['$500–750k', '284', '5.2'], ['$750k–1M', '180', '6.4'], ['$1M+', '120', '9.1'],
+    ].map(([priceBand, activeListings, monthsOfSupply]) => ({ priceBand, activeListings, monthsOfSupply })),
+    areas: d.areas.map(({ closings13wk, medianSold13wk, medianDays13wk, ...a }) => ({
+      ...a, closings3mo: closings13wk, medianSold3mo: medianSold13wk, medianDays3mo: medianDays13wk,
+    })),
+  };
+};
+{
+  result = run(toV2(fixture()));
+  assert.equal(result.status, 0, result.stderr);
+  const v2 = text(read('grand-junction-housing-market.html'));
+  assert.ok(v2.includes('Homes priced at $1 million and up have 9.1 months, so buyers there have more room to negotiate.'), 'v2: slowest band is the new $1M+ row');
+  assert.ok(/\$750,000 to \$1 million\s+180\s+6\.4/.test(v2), 'v2: $750k–1M row');
+  assert.ok(/\$1 million and up\s+120\s+9\.1/.test(v2), 'v2: $1M+ row');
+  assert.ok(!v2.includes('$750,000 and up'), 'v2: old $750k+ row is gone');
+  assert.equal((read('grand-junction-housing-market.html').match(/data-label="Months of supply"/g) || []).length, 6, 'v2: six price bands');
+  assert.ok(v2.includes('for the period December 1, 2026 through February 28, 2027.'), 'v2: MLS notice uses the 3-month window');
+  assert.ok(text(read('sell-redlands.html')).includes('In the three months ending February 28, 2027, 80 homes sold in the Redlands at a median price of $611,000'), 'v2: area summary from 3-month fields');
+  assert.ok(text(read('sell-redlands.html')).includes('for the period December 1, 2026 through February 28, 2027.'), 'v2: area notice uses the 3-month window');
+  assert.equal(run(toV2(fixture()), '--check').status, 0, 'v2: check passes after an update');
+}
+
+// Mixed-up or unknown formats stop the run before anything is written.
+{
+  const before2 = snapshot();
+  const bad2 = {
+    'an unknown schemaVersion': () => ({ ...toV2(fixture()), schemaVersion: 3 }),
+    'v2 with 13-week area fields': () => ({ ...toV2(fixture()), areas: fixture().areas }),
+    'v2 with 13-week period keys': () => ({ ...toV2(fixture()), period: fixture().period }),
+    'v2 with the old $750k+ band': () => ({ ...toV2(fixture()), priceBands: fixture().priceBands }),
+    'v2 with a hyphen instead of an en dash': () => { const d = toV2(fixture()); d.priceBands[4].priceBand = '$750k-1M'; return d; },
+    'v1 with the new price bands': () => ({ ...fixture(), priceBands: toV2(fixture()).priceBands }),
+  };
+  for (const [label, make] of Object.entries(bad2)) {
+    const data = make();
+    data.county = data.county.map((row, i) => (i === 0 ? { ...row, value: '999' } : row));
+    result = run(data);
+    assert.equal(result.status, 1, `${label} should stop the update`);
+    assert.ok(result.stderr.includes('nothing was written'), `${label} explains itself`);
+    assert.equal(snapshot(), before2, `${label} leaves every page untouched`);
+  }
+}
+
+// Every saved week in market-data/history still reads, old format or new.
+for (const file of fs.readdirSync(path.join(root, 'market-data/history')).filter((f) => f.endsWith('.json'))) {
+  const data = JSON.parse(fs.readFileSync(path.join(root, 'market-data/history', file), 'utf8'));
+  result = run(data);
+  assert.equal(result.status, 0, `${file}: ${result.stderr}`);
+}
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log('MLS market update tests passed');
